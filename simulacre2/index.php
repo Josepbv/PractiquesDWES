@@ -18,18 +18,40 @@
 
             use simulacre2\Libro;
             use simulacre2\Revista;
+            use simulacre2\Inventario;
 
             include "Precioable.php";
             include "Producto.php";
             include "Libro.php";
             include "Revista.php";
+            include "Inventario.php";
             
 
             $libro1 = new Libro("El Quijote", "Parodia caballeresca", 4, 24.99);
             $revista1 = new Revista("Science", "Revista científica", 7, 12.99, 234);
 
-            $libro1->mostrarDatos();
-            $revista1->mostrarDatos();
+
+            $inventario = new Inventario();
+
+            $inventario->agregarProducto($libro1);
+            $inventario->agregarProducto($revista1);
+
+            foreach($inventario->listarProductos() as $elemento){
+                $elemento->mostrarDatos();
+            }
+
+            if($inventario->buscarProducto("Science")){
+                echo "<br>Producto " . $inventario->buscarProducto("Science")->getNombre() . " econtrado.<br>";
+            }
+            
+            echo $inventario->eliminarProducto("El Quijote") . "<br>";
+
+            foreach($inventario->listarProductos() as $elemento){
+                $elemento->mostrarDatos();
+            }
+
+
+
             ?>
         </div>
 
