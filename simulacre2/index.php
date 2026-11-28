@@ -16,10 +16,10 @@
         <div class="resultado">
             <?php
 
-            use simulacre2\Producto;
             use simulacre2\Libro;
             use simulacre2\Revista;
 
+            include "Precioable.php";
             include "Producto.php";
             include "Libro.php";
             include "Revista.php";

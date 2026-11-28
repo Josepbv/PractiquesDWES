@@ -2,7 +2,9 @@
 
 namespace simulacre2;
 
-abstract class Producto
+use simulacre2\Precioable;
+
+abstract class Producto implements Precioable
 {
 
     private string $nombre;
