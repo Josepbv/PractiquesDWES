@@ -16,14 +16,20 @@
         <div class="resultado">
             <?php
 
+            use simulacre2\Producto;
             use simulacre2\Libro;
+            use simulacre2\Revista;
+
+            include "Producto.php";
             include "Libro.php";
+            include "Revista.php";
+            
 
             $libro1 = new Libro("El Quijote", "Parodia caballeresca", 4, 24.99);
-            $libro2 = new Libro("Fundación", "Ciencia ficción dura", 2, 19.99);
+            $revista1 = new Revista("Science", "Revista científica", 7, 12.99, 234);
 
             $libro1->mostrarDatos();
-            $libro2->mostrarDatos();
+            $revista1->mostrarDatos();
             ?>
         </div>
 
