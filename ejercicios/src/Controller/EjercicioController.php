@@ -68,23 +68,37 @@ class EjercicioController extends AbstractController
         //Formulario con request
 
         #[Route('/formulario', name: 'formulario')]
-        public function formulario(Request $request): Response{
+        public function formulario(Request $request): Response{  //método que quiere el objeto petición (request)
             $constructor = $this->createFormBuilder();
             $constructor->add('nombre', TextType::class);
             $constructor->add('enviar', SubmitType::class);
             $form = $constructor->getForm();
 
-            $form->handleRequest($request);
+            $form->handleRequest($request); //Comprueba la petición de envio
 
-            $nombre = null;
-            if($form->isSubmitted() && $form->isValid()){
-                $datos = $form->getData();
-                $nombre = $datos['nombre'];
-                $respuesta = $this->redirectToRoute('perfil', ['nombre' => $nombre]);
+            if($form->isSubmitted() && $form->isValid()){ //Si se ha enviado y es válido
+                $datos = $form->getData(); //Obtener los datos del formulario en un array asociativo
+                $request->getSession()->set('nombre', $datos['nombre']); //De los datos obtenidos, setea la sesión con esos datos
+                $this->addFlash('succes', 'Nombre guardado correctamente');
+                $respuesta = $this->redirectToRoute('mi_perfil');
             } else {
                 $respuesta = $this->render('formulario.html.twig', ['formulario' => $form]);
             }
 
+
+            return $respuesta;
+        }
+
+        #[Route('/mi_perfil', name: 'mi_perfil')]
+        public function mi_perfil(Request $request): Response{
+            $sesion = $request->getSession(); //generamos la sesión, una forma para que las peticiones se recuerden
+
+            if ($sesion->has('nombre')){ //Pregunta si el valor nombre tiene algo, para evitar acceder a mi_perfil sin haber rellenado el formulario
+                $respuesta = $this->render('mi_perfil.html.twig', ['nombre' => $sesion->get('nombre')]); //te lleva a la plantilla mi_perfil, pasadole el nombre como variable
+            } else {
+                $this->addFlash('warning', 'Primero rellena el formulario'); //Si no, mensaje flash y redirección al formulario
+                $respuesta = $this->redirectToRoute('formulario');
+            }
 
             return $respuesta;
         }

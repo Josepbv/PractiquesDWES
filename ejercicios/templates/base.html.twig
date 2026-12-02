@@ -13,9 +13,9 @@
 
         {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
         {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+            <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
+            <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+            <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
         <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
     </head>
@@ -26,6 +26,13 @@
         </header>
 
         <main>
+
+            {% for tipo, mensajes in app.flashes %} {# tipo (clave), mensajes (valor), para recorrer el array asociativo que es el objeto app.flashes, referencia a los mensajes flash que se han generado #}
+                {% for mensaje in mensajes %} {# Solo escogemos el mensaje, no el aviso (warning, succes etc) #}
+                    <p class="flash">{{ mensaje }}</p>
+                {% endfor %}
+            {% endfor %}
+
             {% block body %}{% endblock %}
         </main>
 
