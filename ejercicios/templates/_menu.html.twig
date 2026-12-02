@@ -1,6 +1,8 @@
-<h1>Menú</h1>
 <nav>
     <a href="/hola">Hola</a> |               {# Escribir la ruta a mano literalmente #}
     <a href="{{ path('bienvenida') }}">Bienvenida</a> |   {# mucho mejor: escribir path('name de la ruta') por si cambia en el futuro #}
-    <a href="{{ path('modulos') }}">Modulos</a>
+    <a href="{{ path('modulos') }}">Modulos</a> | 
+    <a href="{{ path('perfil',{nombre: 'Josep'}) }}">Perfil</a> | {# Ruta con parámetro, hay rutas que necesitavan parámetro, sino da error, por tanto hay que pasarselo así #}
+    <a href="{{ path('edad', {edad: 33}) }}">Edad</a> | 
+    <a href="{{ path('formulario') }}">Formulario</a>
 </nav>

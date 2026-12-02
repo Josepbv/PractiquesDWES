@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -49,5 +51,15 @@ class EjercicioController extends AbstractController
             'Nube' => 'Introducción a la nube pública'
         ];
         return $this->render('modulos.html.twig', ['modulos' => $modulos]);
+    }
+
+    #[Route('/formulario', name: 'formulario')]
+    public function formulario(): Response{ //De momento sin request, no procesa datos, solo va a mostrar el formulario
+        $form = $this->createFormBuilder() //método de AbstractController para crear un formulario (mostrarlo al menos)
+        ->add('nombre', TextType::class) //add campos del formulario que queramos con su tipo (se crearan esos uses)
+        ->add('enviar', SubmitType::class)
+        ->getForm(); 
+
+        return $this->render('formulario.html.twig', ['formulario' => $form]); //renderizamos la plantilla pasandole el argumento del formulario creado
     }
 }
