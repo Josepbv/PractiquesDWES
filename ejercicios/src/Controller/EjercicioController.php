@@ -80,9 +80,12 @@ class EjercicioController extends AbstractController
             if($form->isSubmitted() && $form->isValid()){
                 $datos = $form->getData();
                 $nombre = $datos['nombre'];
+                $respuesta = $this->redirectToRoute('perfil', ['nombre' => $nombre]);
+            } else {
+                $respuesta = $this->render('formulario.html.twig', ['formulario' => $form]);
             }
 
 
-            return $this->render('formulario.html.twig', ['formulario' => $form, 'nombre' => $nombre]);
+            return $respuesta;
         }
 }
