@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tareas{% endblock %}
+
+{% block body %}
+    
+    {% if autorizado %}
+        <h2>Tareas</h2>
+        <h2>{{ nombre|upper }}</h2>
+        <p>Número de tareas: {{ tareas|length }}</p>
+        <ol>
+            {% for tarea in tareas %}
+                <li>{{ tarea }}</li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p>Acceso denegado</p>
+    {% endif %}
+{% endblock %}

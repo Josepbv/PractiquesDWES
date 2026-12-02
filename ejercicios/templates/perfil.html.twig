@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Perfil{% endblock %}
+
+{% block body %}
+<h1>Perfil de {{ nombre }}</h1> {# le añadimos una variable que venga del controlador, se hace con {{ variable }} #}
+<p>Bienvenido/a, {{ nombre }}.</p>
+<p>En mayúsculas: {{ nombre|upper }}</p> {# Se puede modificar la variable con | #}
+<p>En minúsculas: {{ nombre|lower }}</p>
+<p>Tu nombre tiene {{ nombre|length }} letras.</p>
+{% endblock %}

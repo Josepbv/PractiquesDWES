@@ -19,26 +19,23 @@ class TareaController extends AbstractController
     #[Route('/', name: 'inicio')]
     public function inicio(): Response
     {
-        $mensaje = "<h1>Bienvenidos a la página de asignación de tareas</h1>";
-        return new Response($mensaje);
+        $autorizado = array_key_exists($nombre, $this->tareas);   // (1)
+    $tareasUsuario = [];                                       // (2)
+
+    if ($autorizado) {
+        $tareasUsuario = $this->tareas[$nombre];              // (3)
     }
 
+    $respuesta = $this->render('tareas.html.twig', [           // (4)
+        'nombre'     => $nombre,
+        'autorizado' => $autorizado,
+        'tareas'     => $tareasUsuario,
+    ]);
 
-    #[Route('/tareas/{nombre}', name: 'tareas')]
-    public function tareas(string $nombre): Response
-    {
+    if (!$autorizado) {                                        // (5)
+        $respuesta->setStatusCode(Response::HTTP_FORBIDDEN);
+    }
 
-        if (array_key_exists($nombre, $this->tareas)) {
-            $html = "<h1>Tareas de $nombre</h1><ul>";
-            foreach ($this->tareas[$nombre] as $tarea) {
-                $html = $html . "<li>$tarea</li>";
-            }
-            $html = $html . "</ul>";
-            $respuesta = new Response($html);
-        } else {
-            $html = "<h1>Acceso denegado</h1>";
-            $respuesta = new Response($html, 403);
-        }
-        return $respuesta;
+    return $respuesta; 
     }
 }

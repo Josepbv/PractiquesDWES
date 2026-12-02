@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %} {# heredar la plantilla base de base #}
+
+{% block title %}Módulos{% endblock %} {# Añadir o modificar la plantila base con los blocks #}
+
+{% block body %}
+<h1>Mis módulos</h1>
+<p>Este curso tengo {{ modulos|length }} módulos</p> 
+<ul>
+    {% for codigo, nombre in modulos %} {# estructura for, las variables dentro también en {{ variable }} #}
+    <li><strong>{{ codigo }}</strong>: {{ nombre }}</li>
+    {% endfor %}
+</ul>
+{% endblock %}
