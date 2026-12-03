@@ -1,0 +1,256 @@
+=====================================================================
+ CHULETA DE COMANDOS - DWES (PHP, Composer, Symfony, Git)
+ Entorno: Ubuntu + XAMPP (PHP 8.2.12) + Composer + Symfony CLI
+=====================================================================
+
+---------------------------------------------------------------------
+ 0. TERMINAL BASICA (Linux)
+---------------------------------------------------------------------
+pwd                      -> en que carpeta estoy
+ls                       -> listar archivos
+ls -la                   -> listar con ocultos, permisos y propietario
+cd carpeta               -> entrar en una carpeta
+cd ..                    -> subir un nivel
+cd ~                     -> ir a mi carpeta personal
+mkdir -p ruta/carpeta    -> crear carpeta (y las intermedias)
+cp archivo destino       -> copiar un archivo
+cp -r carpeta destino    -> copiar una carpeta entera
+mv origen destino        -> mover o renombrar (no borra)
+code .                   -> abrir la carpeta actual en VS Code
+cat archivo              -> ver el contenido de un archivo
+head -15 archivo         -> ver las 15 primeras lineas
+
+Ctrl+Shift+V             -> pegar en la terminal (Ctrl+V solo no pega)
+Ctrl+C                   -> cancelar / parar lo que se esta ejecutando
+Ctrl+Shift+T             -> abrir otra pestana de terminal
+Ctrl+Alt+T               -> abrir una terminal nueva
+
+---------------------------------------------------------------------
+ 1. XAMPP (servidor local Apache + PHP + MySQL)
+---------------------------------------------------------------------
+sudo /opt/lampp/lampp start      -> arrancar XAMPP (no arranca solo al encender)
+sudo /opt/lampp/lampp stop       -> parar XAMPP
+sudo /opt/lampp/lampp status     -> ver si Apache/MySQL estan en marcha
+
+Carpeta web:   /opt/lampp/htdocs/
+URL:           http://localhost/carpeta/archivo.php
+php.ini:       /opt/lampp/etc/php.ini
+
+Si "lampp start" da error de netstat:
+sudo apt install -y net-tools unzip
+
+Hacer que el comando "php" de la terminal sea el de XAMPP (una sola vez):
+sudo ln -s /opt/lampp/bin/php /usr/local/bin/php
+hash -r
+
+Dar mi usuario como propietario de una carpeta de htdocs:
+sudo mkdir -p /opt/lampp/htdocs/DWES
+sudo chown -R $USER:$USER /opt/lampp/htdocs/DWES
+
+Servidor PHP sin Apache (dentro de la carpeta del ejercicio):
+php -S localhost:8080
+
+---------------------------------------------------------------------
+ 2. COMPROBAR EL ENTORNO
+---------------------------------------------------------------------
+php -v                   -> version de PHP
+which php                -> que php se esta usando (/usr/local/bin/php)
+php -m                   -> extensiones de PHP activas
+composer --version       -> version de Composer
+composer diagnose        -> comprobar que Composer funciona
+symfony version          -> version de Symfony CLI
+symfony check:requirements   -> ver si el sistema cumple los requisitos
+symfony local:php:list       -> que PHP usa Symfony
+git --version
+
+---------------------------------------------------------------------
+ 3. INSTALAR COMPOSER (con el PHP de XAMPP)
+---------------------------------------------------------------------
+NO usar "sudo apt install composer" (instala otro PHP).
+
+cd ~
+php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+php composer-setup.php
+php -r "unlink('composer-setup.php');"
+sudo mv composer.phar /usr/local/bin/composer
+composer --version
+
+---------------------------------------------------------------------
+ 4. INSTALAR SYMFONY CLI
+---------------------------------------------------------------------
+sudo apt install -y curl
+curl -sS https://get.symfony.com/cli/installer | bash
+sudo mv ~/.config/symfony-cli/bin/symfony /usr/local/bin/symfony
+hash -r
+symfony version
+
+---------------------------------------------------------------------
+ 5. COMPOSER (gestor de dependencias)
+---------------------------------------------------------------------
+composer init                    -> crear composer.json (proyecto nuevo)
+composer require monolog/monolog -> instalar una libreria
+composer remove monolog/monolog  -> desinstalar una libreria
+composer install                 -> instalar lo que dice composer.lock
+                                    (proyecto clonado/copiado sin vendor/)
+composer update                  -> actualizar dependencias
+composer dump-autoload           -> regenerar el autoload (tras tocar "autoload")
+
+Archivos:
+  composer.json  -> que dependencias necesita el proyecto (se sube a Git)
+  composer.lock  -> versiones EXACTAS instaladas (se sube a Git)
+  vendor/        -> las dependencias instaladas (NO se sube, NO se toca)
+
+Autoload PSR-4 en composer.json:
+  "autoload": {
+      "psr-4": {
+          "App\\": "src/"
+      }
+  }
+  -> App\Modelo\Alumno  =  src/Modelo/Alumno.php
+
+En el PHP:
+  require 'vendor/autoload.php';
+
+Buscar paquetes: https://packagist.org
+
+---------------------------------------------------------------------
+ 6. CREAR Y ARRANCAR UN PROYECTO SYMFONY
+---------------------------------------------------------------------
+symfony new nombre --webapp              -> crear proyecto (necesita internet)
+symfony new nombre --webapp --no-git     -> igual, si estoy dentro de otro repo git
+
+Alternativa con Composer:
+composer create-project symfony/skeleton nombre
+cd nombre
+composer require webapp
+
+Secuencia normal (crear, entrar, arrancar, abrir):
+symfony new examen --webapp
+cd examen
+symfony server:start -d
+code .
+
+symfony server:start -d    -> arrancar en segundo plano (terminal libre)
+symfony server:start       -> arrancar mostrando el log (parar con Ctrl+C)
+symfony server:stop        -> parar el servidor
+symfony server:status      -> ver si esta arrancado y en que puerto
+symfony server:log         -> ver el log en directo (salir con Ctrl+C)
+
+URL: http://127.0.0.1:8000
+
+Sin Symfony CLI (desde la raiz del proyecto):
+php -S localhost:8000 -t public
+
+Plan B sin internet: copiar un proyecto limpio ya creado
+cp -r examen1 examen
+
+Proyecto copiado de otro equipo (sin vendor/ ni var/):
+cd proyecto
+composer install
+
+---------------------------------------------------------------------
+ 7. CONSOLA DE SYMFONY (siempre desde la RAIZ del proyecto,
+    la carpeta que tiene bin/, src/, templates/, composer.json)
+---------------------------------------------------------------------
+php bin/console debug:router        -> ver todas las rutas (nombre, metodo, URL)
+php bin/console cache:clear         -> limpiar cache (si un cambio no se ve)
+php bin/console make:controller Nombre  -> crear controlador + plantilla
+php bin/console make:form Nombre        -> crear src/Form/NombreType.php
+php bin/console lint:twig templates     -> buscar errores en plantillas Twig
+php bin/console list                    -> ver todos los comandos
+
+"Could not open input file: bin/console" -> no estas en la raiz del proyecto (usa pwd)
+
+---------------------------------------------------------------------
+ 8. ESTRUCTURA DE UN PROYECTO SYMFONY
+---------------------------------------------------------------------
+src/Controller/   -> controladores   (namespace App\Controller)
+src/Form/         -> clases XxxType  (namespace App\Form)
+templates/        -> plantillas Twig (.html.twig)
+public/           -> punto de entrada y recursos (public/css/estilos.css)
+config/           -> configuracion
+.env              -> APP_ENV (dev/test/prod), APP_SECRET, DATABASE_URL
+var/              -> cache y logs (no se toca)
+vendor/           -> dependencias (no se toca)
+
+---------------------------------------------------------------------
+ 9. GIT Y GITHUB
+---------------------------------------------------------------------
+git config --global user.name "Nombre Apellido"
+git config --global user.email "correo@ejemplo.com"
+
+git init -b main                 -> convertir la carpeta en repositorio
+git status                       -> ver cambios
+git add .                        -> preparar todos los cambios
+git commit -m "mensaje"          -> guardar un punto
+git push                         -> subir a GitHub
+git log --oneline                -> ver historial
+
+Conectar con un repositorio de GitHub (vacio) la primera vez:
+git remote add origin git@github.com:Josepbv/practiques-dwes.git
+git push -u origin main
+
+Bajar un repositorio:
+git clone https://github.com/Josepbv/practiques-dwes.git
+(privado: pide usuario + token, no la contrasena normal)
+Alternativa sin git: github.com -> repositorio -> boton Code -> Download ZIP
+
+Comprobar la clave SSH con GitHub:
+ssh -T git@github.com
+
+.gitignore minimo:
+vendor/
+var/
+.env.local
+
+---------------------------------------------------------------------
+ 10. SYNCTHING (sincronizar PC y portatil)
+---------------------------------------------------------------------
+systemctl --user status syncthing
+systemctl --user restart syncthing
+Interfaz web: http://127.0.0.1:8384
+Ignorar en .stignore:  vendor  var  node_modules
+
+---------------------------------------------------------------------
+ 11. VS CODE
+---------------------------------------------------------------------
+code .                           -> abrir carpeta
+code --list-extensions           -> ver extensiones instaladas
+code --install-extension ID      -> instalar extension
+Ctrl+Shift+I                     -> formatear (ordenar sangria)
+Ctrl+,                           -> configuracion
+Ctrl+Shift+7 o Ctrl+/            -> comentar / descomentar
+
+Extensiones DWES:
+ms-ceintl.vscode-language-pack-es
+bmewburn.vscode-intelephense-client
+zobo.php-intellisense
+bracketpaircolordlw.bracket-pair-color-dlw
+erlangparasu.php-class-creator
+jaredm.vscode-php-snippets
+mehedidracula.php-namespace-resolver
+phproberto.vscode-php-getters-setters
+ritwickdey.liveserver
+mblode.twig-language-2
+
+---------------------------------------------------------------------
+ 12. DIAGNOSTICO RAPIDO
+---------------------------------------------------------------------
+Ver codigo HTTP de una URL:
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/ruta
+En el navegador: F12 -> pestana Red -> columna Estado
+
+Codigos: 200 OK | 302 redireccion | 403 prohibido | 404 no encontrado
+         405 metodo no permitido | 422 formulario no valido | 500 error PHP
+
+Formulario que "no hace nada":
+ 1. Recargar con Enter en la barra (no F5)
+ 2. php bin/console cache:clear
+ 3. symfony server:log -> POST (422) = formulario no valido
+ 4. Turbo: tras un formulario valido hay que REDIRIGIR
+    (addFlash + redirectToRoute), no hacer render
+
+Error de Symfony en el navegador: leer el mensaje y buscar la primera
+linea de TU codigo (src/...), no las de vendor/.
+
+=====================================================================
