@@ -68,7 +68,7 @@ class EjercicioController extends AbstractController
         //Formulario con request
 
         #[Route('/formulario', name: 'formulario')]
-        public function formulario(Request $request): Response{  //método que quiere el objeto petición (request)
+        public function formulario(Request $request): Response{  //método que quiere el objeto petición (request), en él está toda la infomación de la petición HTTP
             $constructor = $this->createFormBuilder();
             $constructor->add('nombre', TextType::class);
             $constructor->add('enviar', SubmitType::class);
@@ -101,5 +101,13 @@ class EjercicioController extends AbstractController
             }
 
             return $respuesta;
+        }
+
+        #[Route('/salir', name: 'salir')]
+        public function salir(Request $request): Response{
+            $sesion = $request->getSession();
+            $sesion->remove('nombre');
+            $this->addFlash('info', 'Sesión cerrada correctamente');
+            return $this->redirectToRoute('formulario');
         }
 }
